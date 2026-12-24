@@ -4,9 +4,10 @@ import json
 from collections.abc import Iterator
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
+from nautilus_trader.analysis.tearsheet import create_bars_with_fills
 from nautilus_trader.backtest.engine import BacktestEngine
 from nautilus_trader.backtest.models import FixedFeeModel
 from nautilus_trader.config import BacktestEngineConfig, LoggingConfig
@@ -56,7 +57,15 @@ def market_data(bar_type: BarType, frame: pd.DataFrame) -> Iterator[QuoteTick | 
         open_price = Price(row.open, 2)
         size = Quantity.from_int(int(row.volume))
         # 用相同的买卖价模拟零点差开盘。收盘 Bar 在当天稍后才发给策略。
-        yield QuoteTick(bar_type.instrument_id, open_price, open_price, size, size, open_time, open_time)
+        yield QuoteTick(
+            bar_type.instrument_id,
+            open_price,
+            open_price,
+            size,
+            size,
+            open_time,
+            open_time,
+        )
         yield Bar(
             bar_type,
             open_price,
@@ -96,7 +105,12 @@ class MovingAverageCross(Strategy):
         cash = self.portfolio.account(VENUE).balance_total(USD).as_double()
         market_value = float(self.portfolio.net_position(self.instrument_id)) * close
         self.daily.append(
-            {"date": day, "cash": cash, "market_value": market_value, "equity": cash + market_value}
+            {
+                "date": day,
+                "cash": cash,
+                "market_value": market_value,
+                "equity": cash + market_value,
+            }
         )
         self.target = self.target_shares(day)
 
@@ -149,54 +163,20 @@ class MovingAverageCross(Strategy):
 
 
 def plot_charts(
-    frame: pd.DataFrame,
-    fills: pd.DataFrame,
+    engine: BacktestEngine,
+    bar_type: BarType,
     overlays: dict[str, list[tuple[pd.Timestamp, float]]],
-    title: str,
     path: Path,
 ) -> None:
-    plt.switch_backend("Agg")
-    plt.rcParams["font.sans-serif"] = ["WenQuanYi Zen Hei", "DejaVu Sans"]
-    plt.rcParams["axes.unicode_minus"] = False
-    fig, ax = plt.subplots(figsize=(15, 4.5))
-    x = np.arange(len(frame))
-    colors = np.where(frame.close >= frame.open, "#bf392b", "#23845d")
-    ax.vlines(x, frame.low, frame.high, color=colors, linewidth=0.75)
-    ax.bar(
-        x,
-        (frame.close - frame.open).abs(),
-        bottom=np.minimum(frame.open, frame.close),
-        width=0.65,
-        color=colors,
-    )
+    # 官方接口从引擎缓存读取 K 线和实际成交回报，并标记买卖点。
+    fig = create_bars_with_fills(engine, bar_type, title="双均线金叉死叉")
     for label, points in overlays.items():
+        # 指标在收盘 Bar 触发时更新，时间须与图中 Bar 的收盘时刻对齐。
         days, values = zip(*points)
-        ax.plot(frame.index.get_indexer(days), values, label=label, linewidth=1)
-    for side, marker, color in [("BUY", "^", "#bf392b"), ("SELL", "v", "#23845d")]:
-        trades = fills[fills.side == side]
-        if not trades.empty:
-            locations = frame.index.get_indexer(trades.timestamp.dt.normalize())
-            ax.scatter(
-                locations,
-                trades.price,
-                color=color,
-                marker=marker,
-                edgecolor="#1f2937",
-                s=42,
-                zorder=4,
-                label="买入" if side == "BUY" else "卖出",
-            )
-    ticks = x[::40]
-    ax.set_xticks(ticks, frame.index[ticks].strftime("%Y-%m-%d"), rotation=30, ha="right")
-    ax.set_title("DEMO01.SIM")
-    ax.set_ylabel("价格（美元）")
-    ax.grid(axis="y", alpha=0.25)
-    if ax.get_legend_handles_labels()[0]:
-        ax.legend(loc="best", fontsize=8)
-    fig.suptitle(title)
-    fig.tight_layout()
-    fig.savefig(path, dpi=130)
-    plt.close(fig)
+        timestamps = [day + pd.Timedelta(hours=21) for day in days]
+        fig.add_trace(go.Scatter(x=timestamps, y=values, mode="lines", name=label))
+    fig.update_yaxes(title_text="价格（美元）")
+    fig.write_html(str(path))
 
 
 def main() -> None:
@@ -252,7 +232,7 @@ def main() -> None:
         daily.round(2).to_csv(output / "daily_report.csv")
         fills.to_csv(output / "fills.csv", index=False)
         (output / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
-        plot_charts(frame, fills, strategy.overlays, "双均线金叉死叉", output / "chart.png")
+        plot_charts(engine, bar_type, strategy.overlays, output / "chart.html")
         print(json.dumps(metrics, indent=2))
         print(f"结果目录：{output}")
     finally:

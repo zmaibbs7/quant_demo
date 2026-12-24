@@ -30,7 +30,7 @@ python src/demo/04_bollinger_reversion/main.py
 
 三个示例使用固定种子生成 300 个工作日的模拟行情。初始资金为 100,000 美元，每笔订单佣金 1 美元。收盘生成目标持仓，下一交易日开盘按零点差报价撮合。期末按收盘价估值。
 
-在 `outputs/ma/`、`outputs/momentum/`、`outputs/bollinger/` 查看带成交标记的 K 线图 `chart.png`、每日净值 `daily_report.csv`、成交明细 `fills.csv` 和统计指标 `metrics.json`。
+在 `outputs/ma/` 查看交互式 K 线图 `chart.html`。动量和布林带示例在各自的输出目录生成 `chart.png`。三个示例都输出每日净值 `daily_report.csv`、成交明细 `fills.csv` 和统计指标 `metrics.json`。
 
 ## 阅读和更新源码
 
