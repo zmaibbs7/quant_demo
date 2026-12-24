@@ -1,0 +1,10 @@
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.venv/
+projects/*/data/*
+!projects/*/data/.gitkeep
+projects/*/outputs/*
+!projects/*/outputs/.gitkeep
+# Qlib 上游源码由脚本获取，不提交下载内容。
+projects/qlib/src/qlib/

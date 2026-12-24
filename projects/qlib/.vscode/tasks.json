@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Qlib: 检查环境",
+      "type": "process",
+      "command": "/usr/local/bin/python",
+      "args": ["${workspaceFolder}/demo/01_getting_started/check_environment.py"],
+      "problemMatcher": []
+    }
+  ]
+}

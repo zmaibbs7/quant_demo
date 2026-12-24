@@ -1,0 +1,6 @@
+# Linux/Python 3.11 applicable bounds from Qlib's official CI constraints.
+# https://github.com/microsoft/qlib/blob/main/.github/ci/constraints.txt
+mlflow<3.13
+filelock>=3.16.0,<3.30
+plotly<7
+lxml<6.1.3

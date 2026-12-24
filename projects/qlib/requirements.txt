@@ -1,0 +1,2 @@
+# Qlib and its runtime dependencies are installed from src/qlib/pyproject.toml.
+# See docker/Dockerfile and scripts/setup_source.sh.

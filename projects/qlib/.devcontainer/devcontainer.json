@@ -1,0 +1,21 @@
+{
+  "name": "Qlib development",
+  "build": {
+    "dockerfile": "../docker/Dockerfile",
+    "context": ".."
+  },
+  "runArgs": [
+    "--platform=linux/amd64"
+  ],
+  "workspaceFolder": "/workspace/qlib",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace/qlib,type=bind",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.debugpy"
+      ]
+    }
+  },
+  "postStartCommand": "bash /workspace/qlib/scripts/setup_source.sh"
+}

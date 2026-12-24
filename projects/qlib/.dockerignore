@@ -1,0 +1,11 @@
+.git
+.venv
+__pycache__
+.pytest_cache
+data
+outputs
+src/qlib/**/*.so
+src/qlib/qlib/data/_libs/*.cpp
+src/qlib/qlib/_version.py
+src/qlib/**/*.egg-info
+src/qlib/build
