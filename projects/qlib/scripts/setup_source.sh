@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source_dir=/workspace/qlib/src/qlib
+source_dir=/workspace/src/qlib
 if [ ! -f "$source_dir/.qlib-release.json" ] || [ ! -f "$source_dir/pyproject.toml" ]; then
-  echo 'Qlib 源码未初始化，请先在项目目录运行 make fetch 和 make build' >&2
+  echo 'Qlib 源码不可用；请在项目目录运行 make build，并检查源码目录是否完整' >&2
   exit 1
 fi
 version="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$source_dir/.qlib-release.json")"

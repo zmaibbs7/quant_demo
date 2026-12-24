@@ -1,24 +1,25 @@
-.PHONY: fetch build shell test
+.PHONY: fetch build vscode shell check demo-ma demo-momentum demo-bollinger
 
 fetch:
-	python3 ./scripts/fetch_source.py
+	./scripts/fetch_source.sh
+
+vscode:
+	./scripts/run_container.sh
 
 build:
 	./scripts/build_image.sh
 
 shell:
-	./scripts/run_container.sh
+	./scripts/container.sh --interactive bash
 
-test:
-	./scripts/test.sh
-
-.PHONY: demo-ma demo-momentum demo-bollinger
+check:
+	./scripts/container.sh python src/demo/01_getting_started/check_environment.py
 
 demo-ma:
-	./scripts/run_demo.sh ma
+	./src/demo/run_demo.sh ma
 
 demo-momentum:
-	./scripts/run_demo.sh momentum
+	./src/demo/run_demo.sh momentum
 
 demo-bollinger:
-	./scripts/run_demo.sh bollinger
+	./src/demo/run_demo.sh bollinger

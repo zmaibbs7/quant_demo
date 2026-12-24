@@ -5,7 +5,7 @@
       "name": "Qlib: 环境检查",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/demo/01_getting_started/check_environment.py",
+      "program": "${workspaceFolder}/src/demo/01_getting_started/check_environment.py",
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}",
       "justMyCode": false
@@ -14,7 +14,7 @@
       "name": "Qlib: 双均线金叉死叉",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/demo/02_ma_crossover/main.py",
+      "program": "${workspaceFolder}/src/demo/02_ma_crossover/main.py",
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}",
       "justMyCode": false
@@ -23,7 +23,7 @@
       "name": "Qlib: 动量因子",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/demo/03_momentum_factor/main.py",
+      "program": "${workspaceFolder}/src/demo/03_momentum_factor/main.py",
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}",
       "justMyCode": false
@@ -32,7 +32,7 @@
       "name": "Qlib: 布林带均值回归",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/demo/04_bollinger_reversion/main.py",
+      "program": "${workspaceFolder}/src/demo/04_bollinger_reversion/main.py",
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}",
       "justMyCode": false

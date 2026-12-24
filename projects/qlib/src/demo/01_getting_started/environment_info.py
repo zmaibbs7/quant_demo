@@ -11,7 +11,7 @@ from qlib.data._libs import rolling
 
 def describe_environment() -> str:
     """确认 Qlib 版本、源码路径及 Cython 扩展与下载的源码一致。"""
-    source_root = Path("/workspace/qlib/src/qlib").resolve()
+    source_root = Path("/workspace/src/qlib").resolve()
     release = json.loads((source_root / ".qlib-release.json").read_text(encoding="utf-8"))
     qlib_path = Path(qlib.__file__).resolve()
     extension_path = Path(rolling.__file__).resolve()

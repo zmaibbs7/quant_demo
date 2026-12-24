@@ -4,8 +4,8 @@
     {
       "label": "Qlib: 检查环境",
       "type": "process",
-      "command": "/usr/local/bin/python",
-      "args": ["${workspaceFolder}/demo/01_getting_started/check_environment.py"],
+      "command": "/opt/venv/bin/python",
+      "args": ["${workspaceFolder}/src/demo/01_getting_started/check_environment.py"],
       "problemMatcher": []
     }
   ]

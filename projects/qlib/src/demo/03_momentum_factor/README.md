@@ -10,6 +10,6 @@
 make demo-momentum
 ```
 
-在 `projects/qlib/` 下执行；VS Code 容器内也可运行本目录的 `main.py`。输出在 `outputs/momentum/`：每日账户、实际成交、已实现卖出记录及指标分别见 `daily_report.csv`、`fills.csv`、`realized_sales.csv`、`metrics.json`。
+首次使用先运行 `make build`；已有镜像后，在 `projects/qlib/` 下执行；VS Code 容器内也可运行本目录的 `main.py`。输出在 `outputs/momentum/`：每日账户、实际成交及指标分别见 `daily_report.csv`、`fills.csv`、`metrics.json`。
 
-统计按实际卖出成交笔数计算胜率，部分卖出也算一笔；采用移动平均持仓成本并包含费用，收益率等比例以小数表示。无已实现卖出或缺少盈利、亏损样本时，胜率或盈亏比为 `null`。合成数据和固定参数仅用于学习，不表示因子有效或可直接实盘。
+收益与最大回撤基于 Qlib 每日账户净值，收益率等比例以小数表示；手续费合计来自实际成交。合成数据和固定参数仅用于学习，不表示因子有效或可直接实盘。

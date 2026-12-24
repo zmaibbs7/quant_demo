@@ -1,9 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-if [ "$#" -eq 0 ]; then
-  set -- bash
+
+if [ "$#" -ne 0 ]; then
+  echo '用法: ./scripts/run_container.sh；命令行容器请使用 make shell' >&2
+  exit 2
 fi
-exec docker run --rm -it --platform linux/amd64 \
-  --mount "type=bind,source=$project_dir,target=/workspace/qlib" \
-  --workdir /workspace/qlib quant-demo-qlib:dev bash -c 'bash scripts/setup_source.sh && exec "$@"' -- "$@"
+if ! command -v code >/dev/null 2>&1; then
+  echo '未找到 VS Code 命令行工具 code，请先安装并启用该命令。' >&2
+  exit 1
+fi
+if ! code --list-extensions | grep -Fxiq 'ms-vscode-remote.remote-containers'; then
+  echo '未找到 VS Code Dev Containers 扩展，请先安装 ms-vscode-remote.remote-containers。' >&2
+  exit 1
+fi
+if [ ! -e "$project_dir/src/qlib" ]; then
+  "$project_dir/scripts/fetch_source.sh"
+fi
+# VS Code Dev Containers 使用宿主机目录的十六进制路径来识别工作区。
+workspace_hex="$(printf '%s' "$project_dir" | od -An -tx1 | tr -d ' \n')"
+exec code --new-window --folder-uri "vscode-remote://dev-container+$workspace_hex/workspace"
