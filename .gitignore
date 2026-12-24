@@ -8,3 +8,5 @@ projects/*/outputs/*
 !projects/*/outputs/.gitkeep
 # Qlib 上游源码由脚本获取，不提交下载内容。
 projects/qlib/src/qlib/
+# NautilusTrader 上游源码由脚本获取。
+projects/nautilus_trader/src/nautilus_trader/

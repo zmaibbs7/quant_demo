@@ -1,0 +1,29 @@
+{
+  "name": "NautilusTrader development",
+  "build": {
+    "dockerfile": "../docker/Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "develop",
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder}/src,target=/workspace/src,type=bind,consistency=delegated",
+  "mounts": [
+    "source=${localWorkspaceFolder}/.vscode,target=/workspace/.vscode,type=bind,consistency=delegated",
+    "source=${localWorkspaceFolder}/data,target=/workspace/data,type=bind,consistency=delegated",
+    "source=${localWorkspaceFolder}/outputs,target=/workspace/outputs,type=bind,consistency=delegated",
+    "source=${localWorkspaceFolder}/notes,target=/workspace/notes,type=bind,consistency=delegated",
+    "source=nautilus-trader-vscode-extensions,target=/home/develop/.vscode-server/extensions,type=volume"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.debugpy",
+        "ms-python.vscode-pylance",
+        "rust-lang.rust-analyzer",
+        "ktnrg45.vscode-cython",
+        "/opt/nautilus-cython.vsix"
+      ]
+    }
+  }
+}

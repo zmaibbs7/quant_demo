@@ -1,0 +1,12 @@
+{
+  "python.defaultInterpreterPath": "/opt/venv/bin/python",
+  "cython.includePaths": ["/workspace/src/nautilus_trader"],
+  "python.analysis.extraPaths": ["${workspaceFolder}/src/nautilus_trader"],
+  "python.analysis.exclude": [
+    "src/nautilus_trader/python",
+    "src/nautilus_trader/tests"
+  ],
+  "rust-analyzer.linkedProjects": ["src/nautilus_trader/Cargo.toml"],
+  "rust-analyzer.cargo.features": "all",
+  "rust-analyzer.checkOnSave": false
+}

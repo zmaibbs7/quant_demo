@@ -1,0 +1,11 @@
+{
+  "name": "nautilus-cython",
+  "displayName": "NautilusTrader Cython Navigation",
+  "publisher": "quant-demo",
+  "description": "Open local NautilusTrader Cython definitions from Python imports.",
+  "version": "1.0.0",
+  "engines": { "vscode": "^1.90.0" },
+  "extensionKind": ["workspace"],
+  "activationEvents": ["onLanguage:python"],
+  "main": "./extension.js"
+}

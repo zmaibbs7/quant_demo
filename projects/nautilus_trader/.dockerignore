@@ -1,0 +1,7 @@
+*
+!docker/Dockerfile
+!requirements.txt
+!src/nautilus_trader/pyproject.toml
+!src/nautilus_trader/rust-toolchain.toml
+!docker/cython-navigation/
+**/__pycache__
