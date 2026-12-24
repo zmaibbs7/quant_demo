@@ -10,6 +10,6 @@
 make demo-ma
 ```
 
-首次使用先运行 `make build`；已有镜像后，在 `projects/qlib/` 下执行；VS Code 容器内可直接运行本目录的 `main.py`。输出在 `outputs/ma/`：`fills.csv` 为实际成交（含费用），`daily_report.csv` 为 Qlib 每日账户记录，`metrics.json` 为统计结果。
+首次使用先运行 `make build`；已有镜像后，在 `projects/qlib/` 下执行；VS Code 容器内可直接运行本目录的 `main.py`。输出在 `outputs/ma/`：`fills.csv` 为实际成交（含费用），`daily_report.csv` 为 Qlib 每日账户记录，`metrics.json` 为统计结果；`chart.png` 为 K 线与 5/20 日均线，红色上三角为买入、绿色下三角为卖出。
 
 **口径**：收益与最大回撤基于 Qlib 每日账户净值，包含期末未平仓市值；手续费合计来自实际成交。示例采用确定性合成日线，仅用于理解流程，不代表真实市场表现。

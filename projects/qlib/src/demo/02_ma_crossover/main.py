@@ -22,12 +22,13 @@ SYMBOLS = [f"DEMO{i:02d}" for i in range(1, 7)]
 STARTING_CASH = 100_000.0
 
 
-def prepare_data(folder: Path) -> tuple[Path, pd.DatetimeIndex]:
+def prepare_data(folder: Path) -> tuple[Path, pd.DatetimeIndex, dict[str, pd.DataFrame]]:
     """生成固定种子的虚拟日线，再用 Qlib 的 dump_bin.py 转成 Qlib 数据格式。"""
     csv_dir = folder / "csv"
     data_dir = folder / "qlib_data"
     csv_dir.mkdir()
     dates = pd.bdate_range("2021-01-04", periods=420)
+    frames = {}
     for index, symbol in enumerate(SYMBOLS):
         rng = np.random.default_rng(2024 + index)
         t = np.arange(len(dates))
@@ -35,16 +36,19 @@ def prepare_data(folder: Path) -> tuple[Path, pd.DatetimeIndex]:
         log_close += 0.04 * np.sin(t / (12 + index) + index) + np.cumsum(rng.normal(0, 0.015, len(t)))
         close = np.exp(log_close)
         open_price = np.r_[close[0], close[:-1]] * np.exp(rng.normal(0, 0.002, len(t)))
-        pd.DataFrame({"date": dates, "symbol": symbol, "open": open_price, "close": close,
-                      "high": np.maximum(open_price, close) * 1.005,
-                      "low": np.minimum(open_price, close) * 0.995,
-                      "volume": 1_000_000.0, "factor": 1.0,
-                      "change": np.r_[0.0, close[1:] / close[:-1] - 1]}).to_csv(
-            csv_dir / f"{symbol.lower()}.csv", index=False)
+        frame = pd.DataFrame({"date": dates, "symbol": symbol, "open": open_price, "close": close,
+                              "high": np.maximum(open_price, close) * 1.005,
+                              "low": np.minimum(open_price, close) * 0.995,
+                              "volume": 1_000_000.0, "factor": 1.0,
+                              "change": np.r_[0.0, close[1:] / close[:-1] - 1]})
+        frame.to_csv(csv_dir / f"{symbol.lower()}.csv", index=False)
+        frames[symbol] = frame
     subprocess.run([sys.executable, str(PROJECT / "src/qlib/scripts/dump_bin.py"), "dump_all",
                     "--data_path", str(csv_dir), "--qlib_dir", str(data_dir), "--max_workers", "1",
                     "--include_fields", "open,close,high,low,volume,factor,change"], check=True)
-    return data_dir, dates
+    # 回测使用 future=True 读取交易日历；合成数据没有额外未来交易日，复制当前日历即可。
+    (data_dir / "calendars" / "day_future.txt").write_text((data_dir / "calendars" / "day.txt").read_text())
+    return data_dir, dates, frames
 
 
 class FillRecorder:
@@ -93,9 +97,61 @@ class SingleAssetStrategy(FillRecorder, BaseSignalStrategy):
         return TradeDecisionWO(orders, self)
 
 
+def draw_candles(ax, frame: pd.DataFrame) -> np.ndarray:
+    """在当前坐标轴画 K 线（红涨绿跌）。"""
+    x = np.arange(len(frame))
+    opens, closes = frame["open"].to_numpy(), frame["close"].to_numpy()
+    highs, lows = frame["high"].to_numpy(), frame["low"].to_numpy()
+    colors = np.where(closes >= opens, "#d62728", "#2ca02c")
+    ax.vlines(x, lows, highs, color=colors, linewidth=0.7)
+    ax.bar(x, np.abs(closes - opens), bottom=np.minimum(opens, closes), width=0.6,
+           color=colors, edgecolor=colors, linewidth=0.4)
+    return x
+
+
+def mark_fills(ax, dates: pd.DatetimeIndex, fills: list[dict]) -> None:
+    """用三角标记实际成交点：红色向上为买入，绿色向下为卖出。"""
+    for side, marker, color in [("买入", "^", "#d62728"), ("卖出", "v", "#2ca02c")]:
+        points = [(dates.get_loc(pd.Timestamp(f["date"])), f["price"]) for f in fills if f["side"] == side]
+        if points:
+            xs, ys = zip(*points)
+            ax.scatter(xs, ys, marker=marker, s=110, color=color, edgecolors="black", zorder=5, label=side)
+
+
+def plot_chart(frame: pd.DataFrame, dates: pd.DatetimeIndex, fills: list[dict], path: Path,
+               title: str, overlays: list[tuple[str, np.ndarray, str]]) -> None:
+    """画 K 线图、均线并用三角标记实际成交点，直观检查信号与成交是否一致。"""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.rcParams["font.sans-serif"] = ["WenQuanYi Zen Hei", "DejaVu Sans"]
+    plt.rcParams["font.weight"] = 500
+    plt.rcParams["axes.titleweight"] = 500
+    plt.rcParams["axes.labelweight"] = 500
+    plt.rcParams["figure.titleweight"] = 500
+    plt.rcParams["axes.unicode_minus"] = False
+    fig, ax = plt.subplots(figsize=(18, 9))
+    x = draw_candles(ax, frame)
+    for label, values, style in overlays:
+        ax.plot(x, values, style, label=label, linewidth=1.2)
+    mark_fills(ax, dates, fills)
+    ax.set_xlim(55, len(frame) + 1)
+    ticks = x[55::20]
+    ax.set_xticks(ticks)
+    ax.set_xticklabels([dates[i].strftime("%Y-%m-%d") for i in ticks], rotation=45, ha="right")
+    ax.set_title(title)
+    ax.set_ylabel("价格")
+    ax.grid(alpha=0.25)
+    ax.legend(loc="upper left")
+    fig.tight_layout()
+    fig.savefig(path, dpi=120)
+    plt.close(fig)
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory(prefix="qlib-ma-demo-") as temporary:
-        data_dir, dates = prepare_data(Path(temporary))
+        data_dir, dates, frames = prepare_data(Path(temporary))
         qlib.init(provider_uri=str(data_dir), region=REG_US, expression_cache=None, dataset_cache=None)
         symbol = SYMBOLS[0]
         frame = D.features([symbol], ["$close", "Mean($close, 5)", "Mean($close, 20)"], freq="day")
@@ -127,9 +183,13 @@ def main() -> None:
         pd.DataFrame(strategy.fills, columns=["date", "instrument", "side", "quantity", "price", "value", "fee"]).to_csv(
             output_dir / "fills.csv", index=False)
         (output_dir / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        plot_chart(frames[symbol], dates, strategy.fills, output_dir / "chart.png",
+                   f"{symbol} 双均线策略：K 线与实际成交点",
+                   [("5 日均线", frame["short"].to_numpy(), "-"),
+                    ("20 日均线", frame["long"].to_numpy(), "-")])
         print("\n模拟数据回测结果（仅供学习）：")
         print(json.dumps(metrics, ensure_ascii=False, indent=2))
-        print(f"结果目录：{output_dir}")
+        print(f"结果目录：{output_dir}（K 线图见 chart.png）")
 
 
 if __name__ == "__main__":

@@ -59,7 +59,7 @@ src/qlib/
 - [横截面动量因子](src/demo/03_momentum_factor/README.md)：20 日动量与 Qlib TopK-Drop 组合。
 - [布林带均值回归](src/demo/04_bollinger_reversion/README.md)：价格跌破下轨入场、回到中轨退出。
 
-每个 demo 目录只包含自己的 `main.py` 和说明，可直接从文件顶部读到回测结果输出。在容器内运行对应 `main.py`，或在本目录依次使用 `make demo-ma`、`make demo-momentum`、`make demo-bollinger`。每日账户、实际成交和统计输出到 `outputs/` 的对应目录。交易基于前一交易日收盘信号、下一交易日开盘成交；合成数据和结果仅用于学习，不能作为策略有效性的依据。
+每个 demo 目录只包含自己的 `main.py` 和说明，可直接从文件顶部读到回测结果输出。在容器内运行对应 `main.py`，或在本目录依次使用 `make demo-ma`、`make demo-momentum`、`make demo-bollinger`。每日账户、实际成交、统计和 K 线图（`chart.png`，含买卖点标记）输出到 `outputs/` 的对应目录。交易基于前一交易日收盘信号、下一交易日开盘成交；合成数据和结果仅用于学习，不能作为策略有效性的依据。
 
 ## 初始化与运行
 

@@ -10,6 +10,6 @@
 make demo-momentum
 ```
 
-首次使用先运行 `make build`；已有镜像后，在 `projects/qlib/` 下执行；VS Code 容器内也可运行本目录的 `main.py`。输出在 `outputs/momentum/`：每日账户、实际成交及指标分别见 `daily_report.csv`、`fills.csv`、`metrics.json`。
+首次使用先运行 `make build`；已有镜像后，在 `projects/qlib/` 下执行；VS Code 容器内也可运行本目录的 `main.py`。输出在 `outputs/momentum/`：每日账户、实际成交及指标分别见 `daily_report.csv`、`fills.csv`、`metrics.json`；`chart.png` 为 6 个标的的 K 线子图与各自实际成交点。
 
 收益与最大回撤基于 Qlib 每日账户净值，收益率等比例以小数表示；手续费合计来自实际成交。合成数据和固定参数仅用于学习，不表示因子有效或可直接实盘。

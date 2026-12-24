@@ -10,4 +10,4 @@
 make demo-bollinger
 ```
 
-首次使用先运行 `make build`；已有镜像后，在 `projects/qlib/` 下执行；VS Code 容器内也可运行本目录的 `main.py`。输出在 `outputs/bollinger/`，包含每日账户、成交和指标文件。收益率等比例以小数表示；期末持仓计入账户净值。数据由固定随机种子合成，结果不代表真实市场表现。
+首次使用先运行 `make build`；已有镜像后，在 `projects/qlib/` 下执行；VS Code 容器内也可运行本目录的 `main.py`。输出在 `outputs/bollinger/`，包含每日账户、成交和指标文件；`chart.png` 为 K 线、布林带上下轨与实际成交点。收益率等比例以小数表示；期末持仓计入账户净值。数据由固定随机种子合成，结果不代表真实市场表现。
