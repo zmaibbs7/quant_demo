@@ -1,0 +1,17 @@
+{
+  "name": "hikyuu-cpp",
+  "displayName": "Hikyuu C++ Navigation",
+  "publisher": "quant-demo",
+  "description": "Go from Python calls to the local Hikyuu C++ implementation.",
+  "version": "1.0.0",
+  "engines": {"vscode": "^1.90.0"},
+  "extensionKind": ["workspace"],
+  "activationEvents": ["onLanguage:python"],
+  "files": ["extension.js", "resolve.py"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [{"command": "hikyuu.openCpp", "title": "Hikyuu: 跳转到 C++ 实现", "enablement": "editorLangId == python"}],
+    "menus": {"editor/context": [{"command": "hikyuu.openCpp", "when": "editorLangId == python", "group": "navigation@2"}]},
+    "keybindings": [{"command": "hikyuu.openCpp", "key": "ctrl+alt+f12", "when": "editorTextFocus && editorLangId == python"}]
+  }
+}

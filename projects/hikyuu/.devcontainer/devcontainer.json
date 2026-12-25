@@ -27,7 +27,8 @@
         "ms-python.debugpy",
         "ms-python.vscode-pylance",
         "llvm-vs-code-extensions.vscode-clangd",
-        "ms-vscode.cpptools"
+        "ms-vscode.cpptools",
+        "/opt/hikyuu-cpp.vsix"
       ]
     }
   }

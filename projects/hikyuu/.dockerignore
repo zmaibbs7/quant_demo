@@ -1,2 +1,3 @@
 *
 !src/hikyuu/requirements.txt
+!docker/cpp-navigation/

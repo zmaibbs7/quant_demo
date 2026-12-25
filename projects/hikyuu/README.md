@@ -35,7 +35,11 @@ make vscode
 
 ## 源码跳转和重编译
 
-- Python 使用 Pylance。在 [上游示例](src/hikyuu/hikyuu/test/tools/multimarket_acceptance.py) 中找到 `hikyuu.load_hikyuu`，用 F12 查看其在 `hikyuu/__init__.py` 中的定义。原生符号可能只跳到类型存根，或没有 Python 定义。以 MA 为例，在 [pybind11 注册文件](src/hikyuu/hikyuu_pywrap/indicator/_build_in.cpp) 搜索 `"MA"`，再看 [IMa.h](src/hikyuu/hikyuu_cpp/hikyuu/indicator/imp/IMa.h) 中的 `IMa()` 构造函数声明，待索引完成后用 F12 跳到实现。`_calculate` 声明由宏展开，F12 可能定位到基类，直接在 IMa.cpp 中搜索 `IMa::_calculate` 即可。
+- Python 使用 Pylance。在 [上游示例](src/hikyuu/hikyuu/test/tools/multimarket_acceptance.py) 中找到 `hikyuu.load_hikyuu`，用 F12 查看其在 `hikyuu/__init__.py` 中的定义。
+- 在 [02 示例](src/demo/02_ma_crossover/main.py) 中把光标放在 `set_krecord_list` 上，按 **Ctrl+Alt+F12**（Mac 为 **Control+Option+F12**，可按需加 Fn），或右键选 **Hikyuu: 跳转到 C++ 实现**。普通 F12 可能同时显示 Pylance 的类型声明和 C++ 候选。首次构建使用上游推荐的 `pybind11-stubgen` 生成 `hikyuu/cpp/core312.pyi`。
+- [导航扩展](docker/cpp-navigation/resolve.py) 读取当前 Python 编辑缓冲区，通过调用对象和签名定位本地实现。支持三个示例的常用调用，包括 `Stock`、`get_kdata`、`MA` 和 `system.run`。需要语法完整的 Python 文件，动态类型、复杂别名或未适配的接口可能无法直接定位。
+- 在示例中 `bars` 是 Python 列表，[绑定层](src/hikyuu/hikyuu_pywrap/_Stock.cpp#L275) 转换后调用 [Stock.cpp 的右值重载](src/hikyuu/hikyuu_cpp/hikyuu/Stock.cpp#L1507)。如果传入 `h.KRecordList()`，会走 [const 引用重载](src/hikyuu/hikyuu_cpp/hikyuu/Stock.cpp#L1476)。修改 C++ 绑定后重新运行构建脚本即可刷新类型声明。
+- 以 MA 为例，在 [pybind11 注册文件](src/hikyuu/hikyuu_pywrap/indicator/_build_in.cpp) 搜索 `"MA"`，再看 [IMa.h](src/hikyuu/hikyuu_cpp/hikyuu/indicator/imp/IMa.h) 中的 `IMa()` 构造函数声明，待索引完成后用 F12 跳到实现。`_calculate` 声明由宏展开，F12 可能定位到基类，直接在 IMa.cpp 中搜索 `IMa::_calculate` 即可。
 - C++ 使用 clangd 和上游 Xmake 生成的 `compile_commands.json`。C/C++ 扩展负责 GDB 调试，关闭其重复的 IntelliSense 索引。修改 C++ 后重启 Python 调试，启动前会增量构建。新增文件、改变构建选项或首次构建中断时，在容器内执行 `bash /opt/hikyuu-tools/build_core.sh`。
 - 容器终端可执行 `python src/demo/01_getting_started/main.py` 独立检查路径与结果。若断点灰色，先检查扩展路径和所选 PID。容器启用 `SYS_PTRACE` 允许 GDB 附加，只在可信的开发环境使用。
 

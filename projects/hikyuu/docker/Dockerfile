@@ -1,3 +1,9 @@
+FROM node:24-slim AS navigation
+WORKDIR /navigation
+RUN npm install -g @vscode/vsce@4.1.1
+COPY docker/cpp-navigation/ ./
+RUN vsce package --no-dependencies --allow-missing-repository --skip-license -o /tmp/hikyuu-cpp.vsix
+
 # Adapted from fasiondog/hikyuu 3.0.3 docker/Dockerfile_dev.
 # Keep its Ubuntu toolchain, use the upstream Ubuntu CI pip flow with mounted sources.
 FROM ubuntu:24.04
@@ -13,5 +19,7 @@ RUN curl -fsSL --retry 2 https://github.com/xmake-io/xmake/releases/download/v3.
     && xmake --version && rm -rf /tmp/xmake /tmp/xmake.run
 COPY src/hikyuu/requirements.txt /tmp/requirements.txt
 RUN python3 -m venv /opt/venv && python -m pip install --no-cache-dir -r /tmp/requirements.txt debugpy
+RUN python -m pip install --no-cache-dir pybind11-stubgen==3.0.0
 WORKDIR /workspace
 ENV PYTHONPATH=/workspace/src/hikyuu
+COPY --from=navigation /tmp/hikyuu-cpp.vsix /opt/hikyuu-cpp.vsix
