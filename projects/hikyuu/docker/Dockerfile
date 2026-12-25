@@ -11,7 +11,7 @@ ENV TZ=Asia/Shanghai XMAKE_ROOT=y PATH=/opt/venv/bin:/root/.local/bin:/root/.xma
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     tzdata wget unzip ca-certificates build-essential libssl-dev libffi-dev libgomp1 \
     binutils libreadline-dev git libmysqlclient-dev libthrift-dev \
-    python3-dev python3-venv gdb clangd cmake ninja-build pkg-config curl zip autoconf automake libtool \
+    python3-dev python3-venv python3-tk gdb clangd cmake ninja-build pkg-config curl zip autoconf automake libtool \
     && rm -rf /var/lib/apt/lists/*
 RUN curl -fsSL --retry 2 https://github.com/xmake-io/xmake/releases/download/v3.0.8/xmake-v3.0.8.gz.run -o /tmp/xmake.run \
     && sh /tmp/xmake.run --quiet --noexec --target /tmp/xmake \

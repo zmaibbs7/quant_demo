@@ -14,6 +14,38 @@ make vscode
 | `make build` | 预先构建工具链镜像，缺少源码时自动获取。 |
 | `make vscode` | 日常入口。Dev Containers 使用相同 Dockerfile 和构建缓存，在挂载后编译本地扩展。 |
 
+## 启动 HikyuuTDX
+
+HikyuuTDX 使用图形窗口。macOS 首次使用需要安装 XQuartz：
+
+```sh
+brew install --cask xquartz
+open -a XQuartz
+```
+
+在 XQuartz 的 **Settings → Security** 中启用 **Allow connections from network clients**。完全退出并重新启动 XQuartz，使设置生效。首次安装后若无法启动，退出 macOS 账户再重新登录。然后在 Mac 终端执行：
+
+```sh
+/opt/X11/bin/xhost +localhost
+```
+
+确认 OrbStack 或 Docker 已启动。在 Mac 终端进入 Hikyuu 项目目录，首次修改容器配置后重建一次 Dev Container，再打开工作区：
+
+```sh
+cd /Users/zmf/Project/quant_demo/projects/hikyuu
+make vscode
+```
+
+在打开的 **Hikyuu development** 容器终端启动：
+
+```sh
+python -m hikyuu.gui.HikyuuTDX
+```
+
+首次在窗口中配置数据源并保存。默认行情目录 `/root/stock` 对应项目的 `data/`，配置保存在 Docker 卷 `hikyuu-config`，重建容器后保留。XQuartz 需保持运行，之后打开 GUI 前在 Mac 终端执行一次 `/opt/X11/bin/xhost +localhost`。
+
+若提示找不到 `hikyuu`，检查当前打开的是否为 Hikyuu 容器。若提示无法连接 `host.docker.internal:0`，确认 XQuartz 允许网络连接，并在更改设置后完整退出、重新启动，然后再次运行 `xhost`。这一配置允许本机授权的 X11 连接，使用完可执行 `/opt/X11/bin/xhost -localhost` 撤销授权。
+
 ## 工作区和三个独立示例
 
 容器的 `/workspace` 仅挂载 `src`、`.vscode`、`data`、`outputs` 和 `notes`。旧容器需要执行一次 **Dev Containers: Rebuild Container** 才能更新挂载。宿主机的构建脚本以只读方式挂载在 `/opt/hikyuu-tools`。

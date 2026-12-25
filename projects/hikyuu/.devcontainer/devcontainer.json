@@ -9,6 +9,9 @@
   "capAdd": [
     "SYS_PTRACE"
   ],
+  "containerEnv": {
+    "DISPLAY": "host.docker.internal:0"
+  },
   "mounts": [
     "source=${localWorkspaceFolder}/.vscode,target=/workspace/.vscode,type=bind,consistency=delegated",
     "source=${localWorkspaceFolder}/data,target=/workspace/data,type=bind,consistency=delegated",
@@ -17,7 +20,9 @@
     "source=${localWorkspaceFolder}/scripts,target=/opt/hikyuu-tools,type=bind,readonly",
     "source=hikyuu-vscode-extensions,target=/root/.vscode-server/extensions,type=volume",
     "source=hikyuu-xmake,target=/root/.xmake,type=volume",
-    "source=hikyuu-build,target=/workspace/src/hikyuu/build,type=volume"
+    "source=hikyuu-build,target=/workspace/src/hikyuu/build,type=volume",
+    "source=hikyuu-config,target=/root/.hikyuu,type=volume",
+    "source=${localWorkspaceFolder}/data,target=/root/stock,type=bind,consistency=delegated"
   ],
   "postCreateCommand": "bash /opt/hikyuu-tools/build_core.sh",
   "customizations": {
