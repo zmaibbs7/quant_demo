@@ -1,0 +1,22 @@
+{
+  "python.defaultInterpreterPath": "/opt/venv/bin/python",
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/src/hikyuu"
+  ],
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "clangd.path": "/usr/bin/clangd",
+  "clangd.arguments": [
+    "--compile-commands-dir=/workspace/src/hikyuu",
+    "-j=2"
+  ],
+  "files.exclude": {
+    ".devcontainer": true,
+    ".dockerignore": true,
+    "docker": true,
+    "scripts": true,
+    "Makefile": true,
+    "README.md": true,
+    "src/hikyuu/.xmake": true,
+    "src/hikyuu/build": true
+  }
+}

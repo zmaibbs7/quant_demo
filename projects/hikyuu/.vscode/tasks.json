@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [{
+    "label": "Hikyuu: build core",
+    "type": "process",
+    "command": "xmake",
+    "args": ["-b", "-j2", "core"],
+    "options": {"cwd": "${workspaceFolder}/src/hikyuu"},
+    "problemMatcher": "$gcc"
+  }]
+}

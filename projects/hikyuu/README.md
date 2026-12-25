@@ -1,0 +1,46 @@
+# Hikyuu 源码学习与联合调试
+
+在 macOS 上启动 Docker，安装 VS Code、Dev Containers 扩展并启用命令行工具 `code`。在本目录运行：
+
+```sh
+make vscode
+```
+
+首次启动会下载 [Hikyuu 3.0.3](https://github.com/fasiondog/hikyuu/tree/3.0.3)，打开以 `/workspace` 为根目录的容器，安装扩展并执行 [首次构建](scripts/build_core.sh)。首次拉取 C++ 依赖、编译和索引需要时间。等待 Dev Containers 创建日志中的构建完成，再按 F5。首次导入 Hikyuu 还可能联网初始化策略仓库。本机首次初始化时出现过 `PG_NoGoal` 注册错误，重启 Python 后未再出现，MA 示例不依赖该组件。
+
+| 宿主机命令 | 用途 |
+| --- | --- |
+| `make fetch` | 只下载源码到 `src/hikyuu`。已有源码保留，不自动更新。 |
+| `make build` | 预先构建工具链镜像，缺少源码时自动获取。 |
+| `make vscode` | 日常入口。Dev Containers 使用相同 Dockerfile 和构建缓存，在挂载后编译本地扩展。 |
+
+## 工作区和三个独立示例
+
+容器的 `/workspace` 仅挂载 `src`、`.vscode`、`data`、`outputs` 和 `notes`。旧容器需要执行一次 **Dev Containers: Rebuild Container** 才能更新挂载。宿主机的构建脚本以只读方式挂载在 `/opt/hikyuu-tools`。
+
+在容器的 `/workspace` 下任选一个示例运行。三个示例均自带数据，不读取其他示例的文件。
+
+| 示例 | 命令 | 结果 |
+| --- | --- | --- |
+| [指标入门](src/demo/01_getting_started/README.md) | `python src/demo/01_getting_started/main.py` | MA2 与调试 PID |
+| [双均线图](src/demo/02_ma_crossover/README.md) | `python src/demo/02_ma_crossover/main.py` | 用宿主机浏览器打开 `outputs/ma_crossover.html` |
+| [七日回测](src/demo/03_backtest/README.md) | `python src/demo/03_backtest/main.py` | 两笔成交与期末现金 |
+
+## 跟踪一次均线计算
+
+1. 打开 [main.py](src/demo/01_getting_started/main.py)，在标注的计算行和输出行设 Python 断点。打开 [IMa.cpp](src/hikyuu/hikyuu_cpp/hikyuu/indicator/imp/IMa.cpp)，在 `IMa::_calculate` 中的 `int n = getParam<int>("n");` 设 C++ 断点。
+2. 在“运行和调试”中选 **1. Python: MA**，按 F5。等待停在计算行。终端会打印包路径、原生扩展路径和 Python PID。两条路径均应在 `/workspace/src/hikyuu` 下。
+3. 保持 Python 暂停，用调试下拉框选择 **2. C++: attach to Python PID**，点击绿色启动按钮，选择刚打印的 PID。若 GDB 初始暂停，先继续 GDB。切回 Python 会话并继续。
+4. 在 C++ 断点检查调用栈和 `total`（7），单步后看 `n`（2）。继续 GDB，Python 会停在输出行，检查 `values[-1]`（10）。两个调试器连接的是同一进程。结束时继续 Python 让脚本退出。
+
+## 源码跳转和重编译
+
+- Python 使用 Pylance。在 [上游示例](src/hikyuu/hikyuu/test/tools/multimarket_acceptance.py) 中找到 `hikyuu.load_hikyuu`，用 F12 查看其在 `hikyuu/__init__.py` 中的定义。原生符号可能只跳到类型存根，或没有 Python 定义。以 MA 为例，在 [pybind11 注册文件](src/hikyuu/hikyuu_pywrap/indicator/_build_in.cpp) 搜索 `"MA"`，再看 [IMa.h](src/hikyuu/hikyuu_cpp/hikyuu/indicator/imp/IMa.h) 中的 `IMa()` 构造函数声明，待索引完成后用 F12 跳到实现。`_calculate` 声明由宏展开，F12 可能定位到基类，直接在 IMa.cpp 中搜索 `IMa::_calculate` 即可。
+- C++ 使用 clangd 和上游 Xmake 生成的 `compile_commands.json`。C/C++ 扩展负责 GDB 调试，关闭其重复的 IntelliSense 索引。修改 C++ 后重启 Python 调试，启动前会增量构建。新增文件、改变构建选项或首次构建中断时，在容器内执行 `bash /opt/hikyuu-tools/build_core.sh`。
+- 容器终端可执行 `python src/demo/01_getting_started/main.py` 独立检查路径与结果。若断点灰色，先检查扩展路径和所选 PID。容器启用 `SYS_PTRACE` 允许 GDB 附加，只在可信的开发环境使用。
+
+## 上游依据
+
+[Dockerfile](docker/Dockerfile) 沿用 [Dockerfile_dev](https://github.com/fasiondog/hikyuu/blob/3.0.3/docker/Dockerfile_dev) 的 Ubuntu 24.04 和系统依赖。为避免另行克隆默认分支及自动接受 Conda 条款，采用 [Ubuntu CI](https://github.com/fasiondog/hikyuu/blob/3.0.3/.github/workflows/ubuntu.yml) 的 Xmake 3.0.8 和上游 requirements.txt，使用 Python 3.12 虚拟环境。按[上游构建说明](https://github.com/fasiondog/hikyuu/blob/3.0.3/AGENTS.md) 编译 Debug 版 core。Xmake 包和 build 目录缓存在 Docker 卷中。
+
+在 notes 下保存自己的练习。src/hikyuu 整个下载目录被外层 Git 忽略，源码改动需自行备份。

@@ -10,3 +10,6 @@ projects/*/outputs/*
 projects/qlib/src/qlib/
 # NautilusTrader 上游源码由脚本获取。
 projects/nautilus_trader/src/nautilus_trader/
+
+# Hikyuu 上游源码及构建产物
+projects/hikyuu/src/hikyuu/

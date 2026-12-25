@@ -1,0 +1,41 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. Python: MA",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/demo/01_getting_started/main.py",
+      "console": "integratedTerminal",
+      "justMyCode": false,
+      "preLaunchTask": "Hikyuu: build core"
+    },
+    {
+      "name": "2. C++: attach to Python PID",
+      "type": "cppdbg",
+      "request": "attach",
+      "program": "/opt/venv/bin/python",
+      "processId": "${command:pickProcess}",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb"
+    },
+    {
+      "name": "Hikyuu: 双均线 K 线图",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/demo/02_ma_crossover/main.py",
+      "console": "integratedTerminal",
+      "justMyCode": false,
+      "preLaunchTask": "Hikyuu: build core"
+    },
+    {
+      "name": "Hikyuu: 七日回测",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/demo/03_backtest/main.py",
+      "console": "integratedTerminal",
+      "justMyCode": false,
+      "preLaunchTask": "Hikyuu: build core"
+    }
+  ]
+}

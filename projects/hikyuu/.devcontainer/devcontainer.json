@@ -1,0 +1,34 @@
+{
+  "name": "Hikyuu development",
+  "build": {
+    "dockerfile": "../docker/Dockerfile",
+    "context": ".."
+  },
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder}/src,target=/workspace/src,type=bind,consistency=delegated",
+  "capAdd": [
+    "SYS_PTRACE"
+  ],
+  "mounts": [
+    "source=${localWorkspaceFolder}/.vscode,target=/workspace/.vscode,type=bind,consistency=delegated",
+    "source=${localWorkspaceFolder}/data,target=/workspace/data,type=bind,consistency=delegated",
+    "source=${localWorkspaceFolder}/outputs,target=/workspace/outputs,type=bind,consistency=delegated",
+    "source=${localWorkspaceFolder}/notes,target=/workspace/notes,type=bind,consistency=delegated",
+    "source=${localWorkspaceFolder}/scripts,target=/opt/hikyuu-tools,type=bind,readonly",
+    "source=hikyuu-vscode-extensions,target=/root/.vscode-server/extensions,type=volume",
+    "source=hikyuu-xmake,target=/root/.xmake,type=volume",
+    "source=hikyuu-build,target=/workspace/src/hikyuu/build,type=volume"
+  ],
+  "postCreateCommand": "bash /opt/hikyuu-tools/build_core.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.debugpy",
+        "ms-python.vscode-pylance",
+        "llvm-vs-code-extensions.vscode-clangd",
+        "ms-vscode.cpptools"
+      ]
+    }
+  }
+}
